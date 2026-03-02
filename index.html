@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FeedbackPro</title>
+<style>
+:root{--primary:#2563EB;--secondary:#1E3A8A;--bg:#F8FAFC;--accent:#38BDF8;--success:#22C55E;--danger:#EF4444;--text:#1F2937;--gray:#6B7280;--light:#E5E7EB}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideInLeft{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:translateX(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.4)}50%{box-shadow:0 0 0 14px rgba(37,99,235,0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes gradientShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes toastIn{from{opacity:0;transform:translateY(20px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.hover-lift{transition:transform .2s,box-shadow .2s}.hover-lift:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(37,99,235,.15)}
+.press:active{transform:scale(.96)}
+.glow-pulse{animation:glowPulse 2s infinite}
+.page{display:none;min-height:100vh;animation:fadeIn .4s ease}
+.page.active{display:flex;flex-direction:column}
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px}
+.toast{padding:14px 20px;border-radius:12px;color:#fff;font-weight:500;animation:toastIn .3s ease;min-width:240px;box-shadow:0 8px 24px rgba(0,0,0,.15);display:flex;align-items:center;gap:10px}
+.toast.success{background:var(--success)}.toast.error{background:var(--danger)}.toast.info{background:var(--primary)}
+/* LANDING */
+#landing{background:linear-gradient(135deg,#0f172a,#1E3A8A,#2563EB,#38BDF8);background-size:300% 300%;animation:gradientShift 8s ease infinite}
+.landing-nav{display:flex;justify-content:space-between;align-items:center;padding:20px 60px;animation:slideDown .5s ease}
+.logo{font-size:1.8rem;font-weight:800;color:#fff}.logo span{color:var(--accent)}
+.nav-btn{background:#fff;color:var(--primary);padding:10px 28px;border-radius:50px;font-size:.95rem;font-weight:700;border:none;cursor:pointer;transition:all .3s}
+.nav-btn:hover{background:var(--accent);color:#fff;transform:translateY(-2px)}
+.landing-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 20px}
+.hero-badge{background:rgba(56,189,248,.2);border:1px solid rgba(56,189,248,.4);color:var(--accent);padding:8px 20px;border-radius:50px;font-size:.85rem;font-weight:600;margin-bottom:24px;animation:slideDown .6s ease .2s both}
+.hero-title{font-size:clamp(2.5rem,6vw,4.5rem);font-weight:900;color:#fff;line-height:1.1;margin-bottom:20px;animation:slideUp .6s ease .3s both}
+.hero-title span{color:var(--accent)}
+.hero-sub{font-size:1.1rem;color:rgba(255,255,255,.75);max-width:550px;line-height:1.7;margin-bottom:40px;animation:slideUp .6s ease .4s both}
+.hero-cta{background:#fff;color:var(--primary);padding:16px 48px;border-radius:50px;font-size:1.1rem;font-weight:700;border:none;cursor:pointer;transition:all .3s;animation:slideUp .6s ease .5s both;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.hero-cta:hover{background:var(--accent);color:#fff;transform:translateY(-3px) scale(1.03)}
+.hero-cards{display:flex;gap:20px;margin-top:60px;flex-wrap:wrap;justify-content:center;animation:slideUp .6s ease .6s both}
+.hero-card{background:rgba(255,255,255,.08);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:24px;text-align:center;color:#fff;width:180px;animation:float 3s ease infinite}
+.hero-card:nth-child(2){animation-delay:.5s}.hero-card:nth-child(3){animation-delay:1s}
+.hero-card-icon{font-size:2rem;margin-bottom:10px}.hero-card h3{font-size:1.5rem;font-weight:800}.hero-card p{font-size:.8rem;opacity:.7}
+/* AUTH */
+#auth{background:linear-gradient(135deg,#0f172a,#1E3A8A);align-items:center;justify-content:center;padding:20px}
+.auth-box{background:#fff;border-radius:24px;padding:50px 40px;width:100%;max-width:440px;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:scaleIn .4s ease}
+.auth-logo{text-align:center;margin-bottom:8px;font-size:2rem;font-weight:900;color:var(--primary)}.auth-logo span{color:var(--accent)}
+.auth-tabs{display:flex;margin:24px 0 28px;border-radius:12px;overflow:hidden;border:2px solid var(--light)}
+.auth-tab{flex:1;padding:12px;background:none;border:none;cursor:pointer;font-weight:600;font-size:.95rem;color:var(--gray);transition:all .3s}
+.auth-tab.active{background:var(--primary);color:#fff}
+.role-select{display:flex;gap:12px;margin-bottom:22px}
+.role-btn{flex:1;padding:14px;border:2px solid var(--light);border-radius:12px;cursor:pointer;text-align:center;transition:all .3s;background:#fff;font-weight:600;color:var(--gray)}
+.role-btn.active{border-color:var(--primary);background:#EFF6FF;color:var(--primary)}
+.role-icon{font-size:1.5rem;display:block;margin-bottom:4px}
+.fg{margin-bottom:16px}.fg label{display:block;font-weight:600;margin-bottom:6px;font-size:.9rem}
+.fg input,.fg select{width:100%;padding:12px 16px;border:2px solid var(--light);border-radius:10px;font-size:.95rem;transition:all .3s;background:var(--bg);color:var(--text);outline:none}
+.fg input:focus,.fg select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1);background:#fff}
+.btn-primary{width:100%;padding:14px;background:var(--primary);color:#fff;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;transition:all .3s}
+.btn-primary:hover{background:var(--secondary);transform:translateY(-2px);box-shadow:0 8px 20px rgba(37,99,235,.3)}
+/* ADMIN */
+#admin{display:none;flex-direction:row;min-height:100vh}
+#admin.active{display:flex}
+.sidebar{width:260px;background:linear-gradient(180deg,#0f172a,#1E3A8A);padding:24px 0;display:flex;flex-direction:column;transition:width .3s;flex-shrink:0;animation:slideInLeft .5s ease}
+.sidebar.collapsed{width:72px}
+.sb-logo{padding:0 20px 24px;font-size:1.4rem;font-weight:800;color:#fff;border-bottom:1px solid rgba(255,255,255,.1);white-space:nowrap;overflow:hidden}
+.sb-logo span{color:var(--accent)}
+.sb-nav{flex:1;padding:16px 0}
+.nav-item{display:flex;align-items:center;gap:14px;padding:14px 20px;color:rgba(255,255,255,.7);cursor:pointer;transition:all .2s;border-left:3px solid transparent;white-space:nowrap}
+.nav-item:hover,.nav-item.active{background:rgba(255,255,255,.08);color:#fff;border-left-color:var(--accent)}
+.nav-icon{font-size:1.2rem;flex-shrink:0}.nav-label{font-weight:500;overflow:hidden;transition:opacity .3s}
+.sidebar.collapsed .nav-label{opacity:0;width:0}
+.sb-toggle{margin:12px 16px;padding:10px;background:rgba(255,255,255,.1);border:none;border-radius:8px;color:#fff;cursor:pointer;text-align:center}
+.admin-main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:#fff;padding:16px 28px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px rgba(0,0,0,.06);animation:slideDown .4s ease}
+.topbar-title{font-size:1.3rem;font-weight:700}
+.topbar-user{display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:50px;background:var(--bg);font-weight:600}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.9rem}
+.content-area{flex:1;padding:28px;overflow-y:auto}
+.admin-section{display:none;animation:fadeIn .4s ease}.admin-section.active{display:block}
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px;margin-bottom:28px}
+.stat-card{background:#fff;border-radius:16px;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,.06);animation:slideUp .5s ease both;transition:all .3s;border-left:4px solid var(--primary)}
+.stat-card:hover{box-shadow:0 8px 24px rgba(37,99,235,.12);transform:translateY(-3px)}
+.stat-card:nth-child(2){border-left-color:var(--accent);animation-delay:.1s}
+.stat-card:nth-child(3){border-left-color:var(--success);animation-delay:.2s}
+.stat-card:nth-child(4){border-left-color:#f59e0b;animation-delay:.3s}
+.stat-label{font-size:.85rem;color:var(--gray);font-weight:500;margin-bottom:8px}
+.stat-value{font-size:2.2rem;font-weight:900}.stat-sub{font-size:.8rem;color:var(--success);margin-top:4px}
+/* BUILDER */
+.card{background:#fff;border-radius:20px;padding:28px;box-shadow:0 2px 16px rgba(0,0,0,.07);animation:slideUp .5s ease}
+.sec-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.sec-title{font-size:1.4rem;font-weight:700}
+.btn-add{background:var(--primary);color:#fff;border:none;padding:10px 20px;border-radius:10px;cursor:pointer;font-weight:600;transition:all .3s}
+.btn-add:hover{background:var(--secondary);transform:translateY(-2px)}
+.fb-input{width:100%;padding:12px 16px;border:2px solid var(--light);border-radius:10px;font-size:.95rem;outline:none;transition:all .3s;background:var(--bg);margin-bottom:14px}
+.fb-input:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.fields-wrap{display:flex;flex-direction:column;gap:14px;margin:20px 0}
+.field-row{background:var(--bg);border:2px solid var(--light);border-radius:14px;padding:18px;display:flex;gap:12px;align-items:flex-start;animation:slideInLeft .3s ease;transition:all .2s}
+.field-row:hover{border-color:var(--accent);box-shadow:0 4px 12px rgba(56,189,248,.1)}
+.fnum{width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0;margin-top:4px}
+.fc{flex:1}
+.field-row input,.field-row select{width:100%;padding:10px 14px;border:1.5px solid var(--light);border-radius:8px;font-size:.9rem;margin-bottom:8px;outline:none;transition:all .2s;background:#fff}
+.field-row input:focus,.field-row select:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(37,99,235,.1)}
+.flr{display:flex;gap:10px}.flr input{flex:1;margin-bottom:0}
+.btn-rm{background:#FEF2F2;border:none;color:var(--danger);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1.1rem;transition:all .2s;flex-shrink:0}
+.btn-rm:hover{background:var(--danger);color:#fff}
+.opts-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opt-chip{background:#EFF6FF;color:var(--primary);padding:4px 12px;border-radius:20px;font-size:.8rem;display:flex;align-items:center;gap:6px}
+.opt-chip button{background:none;border:none;cursor:pointer;color:var(--danger)}
+.add-opt{display:flex;gap:8px;margin-top:8px}
+.add-opt input{flex:1;padding:8px 12px;border:1.5px dashed var(--light);border-radius:8px;outline:none}
+.add-opt button{padding:8px 14px;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600}
+.pub-btn{background:linear-gradient(135deg,var(--success),#16a34a);color:#fff;border:none;padding:16px 40px;border-radius:14px;font-size:1.05rem;font-weight:700;cursor:pointer;transition:all .3s;margin-top:20px;box-shadow:0 4px 16px rgba(34,197,94,.3)}
+.pub-btn:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(34,197,94,.4)}
+/* FORMS GRID */
+.forms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:20px}
+.form-card{background:#fff;border-radius:18px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.07);animation:slideUp .5s ease both;transition:all .3s;border:2px solid transparent}
+.form-card:hover{border-color:var(--primary);transform:translateY(-4px);box-shadow:0 12px 28px rgba(37,99,235,.12)}
+.fc-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.fc-title{font-size:1.1rem;font-weight:700}
+.badge{padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:600;background:#DCFCE7;color:#15803d}
+.fc-meta{font-size:.85rem;color:var(--gray);margin-bottom:14px}
+.fc-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn-sm{padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-size:.82rem;font-weight:600;transition:all .2s}
+.btn-sm.p{background:var(--primary);color:#fff}.btn-sm.p:hover{background:var(--secondary)}
+.btn-sm.s{background:var(--success);color:#fff}.btn-sm.s:hover{background:#16a34a}
+.btn-sm.d{background:var(--danger);color:#fff}
+.btn-sm.o{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}.btn-sm.o:hover{background:var(--primary);color:#fff}
+/* TABLE */
+.tbl-wrap{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.07)}
+.tbl-head{padding:18px 22px;border-bottom:1px solid var(--light);display:flex;justify-content:space-between;align-items:center;font-weight:700}
+table{width:100%;border-collapse:collapse}
+th{background:var(--bg);padding:13px 16px;text-align:left;font-size:.83rem;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px}
+td{padding:13px 16px;border-bottom:1px solid var(--bg);font-size:.88rem}
+tr:hover td{background:#F0F9FF}tr:last-child td{border-bottom:none}
+/* ANALYTICS */
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:22px}
+.cc{background:#fff;border-radius:18px;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,.07);animation:scaleIn .5s ease both}
+.cc h3{font-size:.95rem;font-weight:700;margin-bottom:18px}
+.cc.full{grid-column:1/-1}
+.algo-box{background:linear-gradient(135deg,#EFF6FF,#E0F2FE);border-radius:14px;padding:16px 18px;margin-bottom:18px;border:1px solid rgba(37,99,235,.15);font-size:.84rem}
+.algo-box h4{font-weight:700;color:var(--primary);margin-bottom:5px}
+.sent-chart{display:flex;align-items:center;gap:22px}
+.donut-wrap{position:relative;width:140px;height:140px;flex-shrink:0}
+.donut-wrap svg{transform:rotate(-90deg)}
+.donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.dc-val{font-size:1.6rem;font-weight:900}.dc-lbl{font-size:.7rem;color:var(--gray)}
+.sent-leg{flex:1}
+.leg-item{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.leg-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.leg-txt{flex:1;font-size:.85rem;font-weight:500}.leg-pct{font-size:.85rem;font-weight:700}
+.nb-result{display:flex;flex-direction:column;gap:10px}
+.nb-row{display:flex;align-items:center;gap:12px}
+.nb-lbl{width:80px;font-size:.82rem;font-weight:600}
+.nb-bw{flex:1;background:var(--bg);border-radius:50px;height:12px;overflow:hidden}
+.nb-b{height:100%;border-radius:50px;transition:width 1.2s cubic-bezier(.34,1.56,.64,1)}
+.nb-pct{width:40px;font-size:.82rem;font-weight:700;text-align:right}
+.wcloud{display:flex;flex-wrap:wrap;gap:10px}
+.wchip{padding:6px 14px;border-radius:20px;font-weight:600;transition:all .2s;cursor:default}
+.wchip:hover{transform:scale(1.08)}
+.abars{display:flex;flex-direction:column;gap:10px}
+.arow{display:flex;align-items:center;gap:12px}
+.albl{width:68px;font-size:.82rem;font-weight:600}
+.abw{flex:1;background:var(--bg);border-radius:50px;height:14px;overflow:hidden}
+.ab{height:100%;border-radius:50px;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width 1s ease}
+.acnt{width:28px;font-size:.82rem;font-weight:700;text-align:right}
+.grow{display:flex;gap:14px;flex-wrap:wrap}
+.gi{flex:1;min-width:80px;text-align:center;padding:16px;border-radius:14px}
+.gi-icon{font-size:2rem}.gi-val{font-size:1.8rem;font-weight:900}.gi-nm{font-size:.8rem;color:var(--gray)}
+/* USER PAGE */
+#user-page{background:var(--bg);align-items:center;justify-content:flex-start;padding:40px 20px}
+.uf-wrap{width:100%;max-width:620px;margin:0 auto}
+.uf-head{text-align:center;margin-bottom:28px;animation:slideDown .5s ease}
+.uf-head h1{font-size:1.8rem;font-weight:800;margin-bottom:8px}
+.uf-card{background:#fff;border-radius:24px;padding:36px;box-shadow:0 4px 24px rgba(0,0,0,.08);animation:slideUp .5s ease .2s both}
+.req-ttl{font-size:.78rem;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--bg)}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.uf{margin-bottom:18px}
+.uf label{display:block;font-weight:600;margin-bottom:6px;font-size:.9rem}
+.uf input,.uf select,.uf textarea{width:100%;padding:12px 16px;border:2px solid var(--light);border-radius:10px;font-size:.95rem;outline:none;transition:all .3s;background:var(--bg)}
+.uf input:focus,.uf select:focus,.uf textarea:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.uf textarea{resize:vertical;min-height:90px}
+.stars{display:flex;gap:8px}
+.star{font-size:1.8rem;cursor:pointer;color:var(--light);transition:all .15s;user-select:none}
+.star.active{color:#f59e0b}.star:hover{transform:scale(1.2)}
+.rg{display:flex;flex-wrap:wrap;gap:10px}
+.ropt{padding:8px 18px;border:2px solid var(--light);border-radius:50px;cursor:pointer;font-size:.9rem;font-weight:500;transition:all .2s}
+.ropt.sel{border-color:var(--primary);background:#EFF6FF;color:var(--primary)}
+.cg{display:flex;flex-direction:column;gap:10px}
+.copt{display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 16px;border:2px solid var(--light);border-radius:10px;transition:all .2s}
+.copt.sel{border-color:var(--primary);background:#EFF6FF}
+.cbox{width:20px;height:20px;border:2px solid var(--light);border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.copt.sel .cbox{background:var(--primary);border-color:var(--primary);color:#fff}
+.slider{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:var(--light);outline:none}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--primary);cursor:pointer}
+.sub-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;border:none;border-radius:14px;font-size:1.1rem;font-weight:700;cursor:pointer;transition:all .3s;margin-top:10px;box-shadow:0 4px 20px rgba(37,99,235,.3)}
+.sub-btn:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(37,99,235,.4)}
+/* SELECT FORM */
+#select-form{background:var(--bg);padding:40px 20px;align-items:center;justify-content:center}
+.sf-card{width:100%;max-width:650px;background:#fff;border-radius:24px;padding:40px;box-shadow:0 4px 24px rgba(0,0,0,.08);animation:scaleIn .4s ease}
+.af-list{display:flex;flex-direction:column;gap:14px;margin-top:20px}
+.af{padding:18px 20px;border:2px solid var(--light);border-radius:14px;cursor:pointer;transition:all .25s;display:flex;justify-content:space-between;align-items:center}
+.af:hover{border-color:var(--primary);background:#EFF6FF;transform:translateX(4px)}
+.af h3{font-weight:700;margin-bottom:4px}.af p{font-size:.85rem;color:var(--gray)}
+/* THANK YOU */
+#thankyou{background:linear-gradient(135deg,#0f172a,#1E3A8A,#2563EB);align-items:center;justify-content:center;text-align:center;padding:40px}
+.ty-card{background:rgba(255,255,255,.06);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.15);border-radius:28px;padding:60px 50px;max-width:500px;animation:scaleIn .5s ease}
+.ty-icon{font-size:4rem;margin-bottom:16px;animation:float 2s ease infinite;display:block}
+.ty-title{font-size:2rem;font-weight:900;color:#fff;margin-bottom:12px}
+.ty-sub{color:rgba(255,255,255,.7);font-size:1rem;line-height:1.6;margin-bottom:32px}
+.ty-btn{background:#fff;color:var(--primary);padding:14px 36px;border-radius:50px;font-size:1rem;font-weight:700;border:none;cursor:pointer;transition:all .3s}
+.ty-btn:hover{background:var(--accent);color:#fff;transform:translateY(-2px)}
+.divider{height:2px;background:var(--bg);margin:20px 0;border-radius:2px}
+.empty-state{text-align:center;padding:50px 20px;color:var(--gray)}
+.empty-icon{font-size:3rem;margin-bottom:14px}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:600}
+.tg{background:#EFF6FF;color:var(--primary)}.tgr{background:#DCFCE7;color:#15803d}.trd{background:#FEE2E2;color:#991b1b}
+@media(max-width:900px){.ag{grid-template-columns:1fr}}
+@media(max-width:600px){.dg{grid-template-columns:1fr}.landing-nav{padding:16px 20px}}
+</style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<!-- LANDING -->
+<div id="landing" class="page active">
+  <nav class="landing-nav">
+    <div class="logo">Feedback<span>Pro</span></div>
+    <button class="nav-btn press" onclick="showPage('auth')">Get Started →</button>
+  </nav>
+  <div class="landing-hero">
+    <div class="hero-badge">✨ AI-Powered Analytics</div>
+    <h1 class="hero-title">Collect Smarter<br><span>Feedback</span> Today</h1>
+    <p class="hero-sub">Build beautiful feedback forms, collect real responses, and analyze them with Naïve Bayes sentiment classification and TF-IDF keyword extraction.</p>
+    <button class="hero-cta press" onclick="showPage('auth')">🚀 Get Started Free</button>
+    <div class="hero-cards">
+      <div class="hero-card"><div class="hero-card-icon">📝</div><h3>Forms</h3><p>Build instantly</p></div>
+      <div class="hero-card"><div class="hero-card-icon">🧠</div><h3>AI NB</h3><p>Smart analysis</p></div>
+      <div class="hero-card"><div class="hero-card-icon">📊</div><h3>Insights</h3><p>Rich dashboards</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div id="auth" class="page">
+  <div style="min-height:100vh;background:linear-gradient(135deg,#0f172a,#1E3A8A);display:flex;align-items:center;justify-content:center;padding:20px">
+    <div class="auth-box">
+      <div class="auth-logo">Feedback<span>Pro</span></div>
+      <p style="text-align:center;color:var(--gray);font-size:.88rem;margin-bottom:2px">Smart feedback platform</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('login',this)">Login</button>
+        <button class="auth-tab" onclick="switchTab('register',this)">Register</button>
+      </div>
+      <div id="pane-login">
+        <p style="font-weight:700;margin-bottom:12px">Login as</p>
+        <div class="role-select">
+          <div class="role-btn active" onclick="setRole(this,'admin','L')"><span class="role-icon">👨‍💼</span>Admin</div>
+          <div class="role-btn" onclick="setRole(this,'user','L')"><span class="role-icon">👤</span>User</div>
+        </div>
+        <div class="fg"><label>Email</label><input type="email" id="li-email" placeholder="you@example.com"></div>
+        <div class="fg"><label>Password</label><input type="password" id="li-pass" placeholder="••••••••"></div>
+        <button class="btn-primary press" onclick="doLogin()">Login →</button>
+        <p style="text-align:center;margin-top:14px;font-size:.82rem;color:var(--gray)">
+          Demo → <strong>admin@demo.com</strong> / admin123 &nbsp;|&nbsp; <strong>user@demo.com</strong> / user123
+        </p>
+        <p style="text-align:center;margin-top:10px"><span style="cursor:pointer;color:var(--primary);font-size:.85rem" onclick="showPage('landing')">← Back to Home</span></p>
+      </div>
+      <div id="pane-register" style="display:none">
+        <p style="font-weight:700;margin-bottom:12px">Register as</p>
+        <div class="role-select">
+          <div class="role-btn active" onclick="setRole(this,'admin','R')"><span class="role-icon">👨‍💼</span>Admin</div>
+          <div class="role-btn" onclick="setRole(this,'user','R')"><span class="role-icon">👤</span>User</div>
+        </div>
+        <div class="fg"><label>Full Name</label><input type="text" id="rg-name" placeholder="John Doe"></div>
+        <div class="fg"><label>Email</label><input type="email" id="rg-email" placeholder="you@example.com"></div>
+        <div class="fg"><label>Password</label><input type="password" id="rg-pass" placeholder="Min 6 characters"></div>
+        <button class="btn-primary press" onclick="doRegister()">Create Account →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="page">
+  <div class="sidebar" id="sidebar">
+    <div class="sb-logo">Feedback<span>Pro</span></div>
+    <nav class="sb-nav">
+      <div class="nav-item active" onclick="showSec('dashboard',this)"><span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span></div>
+      <div class="nav-item" onclick="showSec('create',this)"><span class="nav-icon">➕</span><span class="nav-label">Create Form</span></div>
+      <div class="nav-item" onclick="showSec('forms',this)"><span class="nav-icon">📋</span><span class="nav-label">My Forms</span></div>
+    </nav>
+    <button class="sb-toggle" onclick="toggleSB()">◀</button>
+  </div>
+  <div class="admin-main">
+    <div class="topbar">
+      <div class="topbar-title" id="tb-title">Dashboard</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="topbar-user"><div class="avatar" id="a-avatar">A</div><span id="a-name">Admin</span></div>
+        <button class="btn-sm d press" onclick="logout()">Logout</button>
+      </div>
+    </div>
+    <div class="content-area">
+
+      <!-- DASHBOARD -->
+      <div id="sec-dashboard" class="admin-section active">
+        <div class="stats-grid">
+          <div class="stat-card hover-lift"><div class="stat-label">📋 Total Forms</div><div class="stat-value" id="st-forms">0</div></div>
+          <div class="stat-card hover-lift"><div class="stat-label">✅ Published</div><div class="stat-value" id="st-pub">0</div></div>
+          <div class="stat-card hover-lift"><div class="stat-label">📨 Responses</div><div class="stat-value" id="st-resp">0</div></div>
+          <div class="stat-card hover-lift"><div class="stat-label">😊 Positive %</div><div class="stat-value" id="st-pos">0%</div></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:14px">📬 Recent Submissions</h3>
+          <div id="db-recent"><div class="empty-state"><div class="empty-icon">📭</div><p>No activity yet. Create your first form!</p></div></div>
+        </div>
+      </div>
+
+      <!-- CREATE -->
+      <div id="sec-create" class="admin-section">
+        <div class="card">
+          <div class="sec-header"><div class="sec-title">✏️ Form Builder</div></div>
+          <input class="fb-input" type="text" id="f-title" placeholder="Form title *">
+          <input class="fb-input" type="text" id="f-desc" placeholder="Description (optional)">
+          <div style="background:#EFF6FF;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:.84rem;color:var(--secondary)">
+            <strong>📌 Default fields always included:</strong> Name, Age, Gender — plus your custom questions below
+          </div>
+          <div class="sec-header" style="margin-top:4px">
+            <div style="font-weight:700;color:var(--text)">Custom Questions</div>
+            <button class="btn-add press" onclick="addField()">+ Add Question</button>
+          </div>
+          <div class="fields-wrap" id="fw">
+            <div class="empty-state" style="padding:28px"><div class="empty-icon">💡</div><p>Click "+ Add Question" to start building</p></div>
+          </div>
+          <button class="pub-btn press glow-pulse" onclick="publishForm()">🚀 Publish Form</button>
+        </div>
+      </div>
+
+      <!-- FORMS -->
+      <div id="sec-forms" class="admin-section">
+        <div class="sec-header">
+          <div class="sec-title">📋 My Forms</div>
+          <button class="btn-add press" onclick="showSec('create',document.querySelectorAll('.nav-item')[1])">+ New Form</button>
+        </div>
+        <div class="forms-grid" id="fg">
+          <div class="empty-state" style="grid-column:1/-1;padding:60px"><div class="empty-icon">📝</div><p>No forms yet.</p></div>
+        </div>
+      </div>
+
+      <!-- SUBMISSIONS -->
+      <div id="sec-subs" class="admin-section">
+        <div class="sec-header">
+          <div class="sec-title" id="subs-title">Submissions</div>
+          <button class="btn-sm o" onclick="showSec('forms',null);renderForms()">← Back</button>
+        </div>
+        <div class="tbl-wrap">
+          <div class="tbl-head"><span id="subs-count">0 responses</span></div>
+          <div style="overflow-x:auto"><table><thead id="subs-thead"></thead><tbody id="subs-tbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div id="sec-analytics" class="admin-section">
+        <div class="sec-header">
+          <div class="sec-title" id="an-title">📊 Analytics</div>
+          <button class="btn-sm o" onclick="showSec('forms',null);renderForms()">← Back</button>
+        </div>
+        <div id="an-content"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- SELECT FORM -->
+<div id="select-form" class="page">
+  <div class="sf-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h2 style="font-size:1.4rem;font-weight:800">📋 Available Forms</h2>
+      <button class="btn-sm d" onclick="logout()">Logout</button>
+    </div>
+    <p style="color:var(--gray)" id="u-greeting">Hello! Select a form to fill out.</p>
+    <div class="af-list" id="af-list"><div class="empty-state"><div class="empty-icon">📭</div><p>No published forms yet.</p></div></div>
+  </div>
+</div>
+
+<!-- USER FORM -->
+<div id="user-page" class="page">
+  <div class="uf-wrap">
+    <div class="uf-head">
+      <h1 id="uf-title">Feedback Form</h1>
+      <p id="uf-desc" style="color:var(--gray)">Please fill out the form below</p>
+    </div>
+    <div class="uf-card">
+      <div class="req-ttl">Basic Information (Required)</div>
+      <div class="dg">
+        <div class="uf"><label>Full Name *</label><input type="text" id="uf-name" placeholder="Your full name"></div>
+        <div class="uf"><label>Age *</label><input type="number" id="uf-age" placeholder="Your age" min="1" max="120"></div>
+        <div class="uf"><label>Gender *</label>
+          <select id="uf-gender"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Non-binary</option><option>Prefer not to say</option></select>
+        </div>
+        <div class="uf"><label>Email (optional)</label><input type="email" id="uf-email" placeholder="your@email.com"></div>
+      </div>
+      <div class="divider"></div>
+      <div id="uf-custom"></div>
+      <button class="sub-btn press" onclick="submitFeedback()">✅ Submit Feedback</button>
+    </div>
+  </div>
+</div>
+
+<!-- THANK YOU -->
+<div id="thankyou" class="page">
+  <div class="ty-card">
+    <span class="ty-icon">🎉</span>
+    <div style="font-size:2rem;margin-bottom:14px">✨ 🌟 💫</div>
+    <h1 class="ty-title">Thank You!</h1>
+    <p class="ty-sub">Your feedback has been submitted successfully. We truly appreciate your time and thoughts!</p>
+    <button class="ty-btn press" onclick="backToForms()">← Submit Another Response</button>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+let users=JSON.parse(localStorage.getItem('fp_u')||'[]');
+let forms=JSON.parse(localStorage.getItem('fp_f')||'[]');
+let subs=JSON.parse(localStorage.getItem('fp_s')||'[]');
+let cu=null,cfid=null;
+let lRole='admin',rRole='admin';
+let fields=[],fCnt=0;
+
+function save(){
+  localStorage.setItem('fp_u',JSON.stringify(users));
+  localStorage.setItem('fp_f',JSON.stringify(forms));
+  localStorage.setItem('fp_s',JSON.stringify(subs));
+}
+
+// ===== NAVIGATION =====
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function toast(msg,t='info'){
+  const el=document.createElement('div');
+  el.className=`toast ${t}`;
+  el.innerHTML=`<span>${t==='success'?'✅':t==='error'?'❌':'ℹ️'}</span>${msg}`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>el.remove(),3500);
+}
+
+// ===== AUTH =====
+function switchTab(tab,el){
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('pane-login').style.display=tab==='login'?'block':'none';
+  document.getElementById('pane-register').style.display=tab==='register'?'block':'none';
+}
+function setRole(el,r,side){
+  const scope=side==='L'?'#pane-login':'#pane-register';
+  document.querySelectorAll(scope+' .role-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  if(side==='L')lRole=r; else rRole=r;
+}
+function doRegister(){
+  const name=document.getElementById('rg-name').value.trim();
+  const email=document.getElementById('rg-email').value.trim().toLowerCase();
+  const pass=document.getElementById('rg-pass').value;
+  if(!name||!email||!pass){toast('Fill all fields','error');return;}
+  if(pass.length<6){toast('Password min 6 chars','error');return;}
+  if(users.find(u=>u.email===email)){toast('Email already registered','error');return;}
+  users.push({id:Date.now(),name,email,password:pass,role:rRole});
+  save();
+  toast(`Registered as ${rRole}! Please login.`,'success');
+  switchTab('login',document.querySelectorAll('.auth-tab')[0]);
+}
+function doLogin(){
+  const email=document.getElementById('li-email').value.trim().toLowerCase();
+  const pass=document.getElementById('li-pass').value;
+  if(!email||!pass){toast('Enter credentials','error');return;}
+  const u=users.find(x=>x.email===email&&x.password===pass);
+  if(!u){toast('Invalid email or password','error');return;}
+  if(u.role!==lRole){toast(`This account is a ${u.role}`,'error');return;}
+  cu=u;
+  toast(`Welcome, ${u.name}!`,'success');
+  if(u.role==='admin'){
+    document.getElementById('a-name').textContent=u.name;
+    document.getElementById('a-avatar').textContent=u.name[0].toUpperCase();
+    updateStats();showPage('admin');
+  }else{
+    document.getElementById('u-greeting').textContent=`Hello, ${u.name}! Select a form to fill.`;
+    renderAvail();showPage('select-form');
+  }
+}
+function logout(){cu=null;cfid=null;showPage('landing');toast('Logged out','info');}
+
+// ===== ADMIN =====
+function toggleSB(){
+  const s=document.getElementById('sidebar');
+  s.classList.toggle('collapsed');
+  s.querySelector('.sb-toggle').textContent=s.classList.contains('collapsed')?'▶':'◀';
+}
+function showSec(name,navEl){
+  document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  if(navEl){document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));navEl.classList.add('active');}
+  const titles={dashboard:'Dashboard',create:'Create Form',forms:'My Forms',subs:'Submissions',analytics:'Analytics'};
+  document.getElementById('tb-title').textContent=titles[name]||name;
+  if(name==='dashboard')updateStats();
+  if(name==='forms')renderForms();
+  if(name==='create')resetBuilder();
+}
+function updateStats(){
+  if(!cu)return;
+  const mf=forms.filter(f=>f.aid===cu.id);
+  const ms=subs.filter(s=>mf.find(f=>f.id===s.fid));
+  const pos=ms.filter(s=>s.sentiment==='Positive').length;
+  document.getElementById('st-forms').textContent=mf.length;
+  document.getElementById('st-pub').textContent=mf.filter(f=>f.pub).length;
+  document.getElementById('st-resp').textContent=ms.length;
+  document.getElementById('st-pos').textContent=ms.length?Math.round(pos/ms.length*100)+'%':'0%';
+  const el=document.getElementById('db-recent');
+  if(!ms.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">📭</div><p>No submissions yet. Create your first form!</p></div>';return;}
+  el.innerHTML=ms.slice(-5).reverse().map(s=>{
+    const f=forms.find(x=>x.id===s.fid);
+    const sc=s.sentiment==='Positive'?'tgr':s.sentiment==='Negative'?'trd':'tg';
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--bg);border-radius:10px;margin-bottom:8px">
+      <div><strong>${s.name}</strong> <span class="tag tg">${f?.title||'?'}</span></div>
+      <span class="tag ${sc}">${s.sentiment||'—'}</span>
+    </div>`;
+  }).join('');
+}
+
+// ===== BUILDER =====
+function resetBuilder(){
+  document.getElementById('f-title').value='';
+  document.getElementById('f-desc').value='';
+  fields=[];fCnt=0;renderFields();
+}
+function addField(){
+  fCnt++;
+  fields.push({id:fCnt,label:'',type:'text',required:false,options:[]});
+  renderFields();
+}
+function renderFields(){
+  const c=document.getElementById('fw');
+  if(!fields.length){c.innerHTML='<div class="empty-state" style="padding:28px"><div class="empty-icon">💡</div><p>Click "+ Add Question" to start</p></div>';return;}
+  c.innerHTML=fields.map((f,i)=>`
+    <div class="field-row">
+      <div class="fnum">${i+1}</div>
+      <div class="fc">
+        <div class="flr">
+          <input value="${f.label}" placeholder="Question label *" onchange="uf(${f.id},'label',this.value)">
+          <select onchange="uf(${f.id},'type',this.value)">
+            <option value="text" ${f.type==='text'?'selected':''}>Short Text</option>
+            <option value="textarea" ${f.type==='textarea'?'selected':''}>Long Text</option>
+            <option value="rating" ${f.type==='rating'?'selected':''}>Star Rating</option>
+            <option value="radio" ${f.type==='radio'?'selected':''}>Multiple Choice</option>
+            <option value="checkbox" ${f.type==='checkbox'?'selected':''}>Checkboxes</option>
+            <option value="scale" ${f.type==='scale'?'selected':''}>Scale 1–10</option>
+            <option value="number" ${f.type==='number'?'selected':''}>Number</option>
+          </select>
+        </div>
+        ${['radio','checkbox'].includes(f.type)?`
+          <div class="opts-row">${f.options.map((o,oi)=>`<div class="opt-chip">${o}<button onclick="rmOpt(${f.id},${oi})">×</button></div>`).join('')}</div>
+          <div class="add-opt"><input id="oi-${f.id}" placeholder="Add option, press Enter" onkeydown="if(event.key==='Enter')addOpt(${f.id})"><button onclick="addOpt(${f.id})">+ Add</button></div>`:''}
+        <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.84rem;cursor:pointer">
+          <input type="checkbox" ${f.required?'checked':''} onchange="uf(${f.id},'required',this.checked)"> Required
+        </label>
+      </div>
+      <button class="btn-rm" onclick="rmField(${f.id})">✕</button>
+    </div>`).join('');
+}
+function uf(id,k,v){const f=fields.find(x=>x.id===id);if(f){f[k]=v;if(k==='type')renderFields();}}
+function addOpt(fid){const inp=document.getElementById('oi-'+fid);if(!inp.value.trim())return;const f=fields.find(x=>x.id===fid);if(f){f.options.push(inp.value.trim());renderFields();}}
+function rmOpt(fid,oi){const f=fields.find(x=>x.id===fid);if(f){f.options.splice(oi,1);renderFields();}}
+function rmField(id){fields=fields.filter(x=>x.id!==id);renderFields();}
+function publishForm(){
+  const title=document.getElementById('f-title').value.trim();
+  if(!title){toast('Form title required','error');return;}
+  if(fields.some(f=>!f.label.trim())){toast('Fill all question labels','error');return;}
+  forms.push({id:Date.now(),aid:cu.id,title,desc:document.getElementById('f-desc').value.trim(),fields:JSON.parse(JSON.stringify(fields)),pub:true,created:new Date().toLocaleDateString()});
+  save();toast('🚀 Form published!','success');
+  resetBuilder();showSec('forms',document.querySelectorAll('.nav-item')[2]);
+}
+function renderForms(){
+  const el=document.getElementById('fg');
+  const mf=forms.filter(f=>f.aid===cu?.id);
+  if(!mf.length){el.innerHTML='<div class="empty-state" style="grid-column:1/-1;padding:60px"><div class="empty-icon">📝</div><p>No forms yet.</p></div>';return;}
+  el.innerHTML=mf.map((form,i)=>{
+    const rs=subs.filter(s=>s.fid===form.id);
+    return `<div class="form-card hover-lift" style="animation-delay:${i*.08}s">
+      <div class="fc-head"><div class="fc-title">${form.title}</div><span class="badge">✅ Live</span></div>
+      <div class="fc-meta">📅 ${form.created} · 📨 ${rs.length} resp · ❓ ${form.fields.length} q</div>
+      <div style="font-size:.82rem;color:var(--gray);margin-bottom:14px">${form.desc||'No description'}</div>
+      <div class="fc-actions">
+        <button class="btn-sm p" onclick="viewSubs(${form.id})">📨 Submissions</button>
+        <button class="btn-sm s" onclick="viewAnalytics(${form.id})">📊 Analytics</button>
+        <button class="btn-sm d" onclick="delForm(${form.id})">🗑️ Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function delForm(id){
+  if(!confirm('Delete this form and all submissions?'))return;
+  forms=forms.filter(f=>f.id!==id);
+  subs=subs.filter(s=>s.fid!==id);
+  save();renderForms();toast('Deleted','info');
+}
+
+// ===== SUBMISSIONS =====
+function viewSubs(fid){
+  const form=forms.find(f=>f.id===fid);
+  const rs=subs.filter(s=>s.fid===fid);
+  document.getElementById('subs-title').textContent=`📨 ${form.title}`;
+  document.getElementById('subs-count').textContent=`${rs.length} response${rs.length!==1?'s':''}`;
+  const cols=['Name','Age','Gender',...form.fields.map(f=>f.label),'Sentiment','Date'];
+  document.getElementById('subs-thead').innerHTML=`<tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>`;
+  if(!rs.length){document.getElementById('subs-tbody').innerHTML=`<tr><td colspan="${cols.length}" style="text-align:center;padding:40px;color:var(--gray)">No submissions yet.</td></tr>`;showSec('subs',null);return;}
+  document.getElementById('subs-tbody').innerHTML=rs.map(s=>{
+    const sc=s.sentiment==='Positive'?'color:var(--success)':s.sentiment==='Negative'?'color:var(--danger)':'color:var(--gray)';
+    const cells=[s.name||'—',s.age||'—',s.gender||'—',
+      ...form.fields.map(f=>{const v=s.ans?.[f.id];return Array.isArray(v)?v.join(', '):(v||'—');}),
+      `<span style="${sc};font-weight:700">${s.sentiment||'—'}</span>`,
+      new Date(s.at).toLocaleDateString()];
+    return `<tr>${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`;
+  }).join('');
+  showSec('subs',null);
+}
+
+// ===== ANALYTICS =====
+function viewAnalytics(fid){
+  const form=forms.find(f=>f.id===fid);
+  const rs=subs.filter(s=>s.fid===fid);
+  document.getElementById('an-title').textContent=`📊 ${form.title}`;
+  const el=document.getElementById('an-content');
+  if(!rs.length){el.innerHTML='<div class="empty-state" style="padding:80px"><div class="empty-icon">📊</div><p>No submissions to analyze yet.</p></div>';showSec('analytics',null);return;}
+  const{confidence,tfidf_top}=runNB(rs);
+  const pos=rs.filter(s=>s.sentiment==='Positive').length;
+  const neg=rs.filter(s=>s.sentiment==='Negative').length;
+  const neu=rs.filter(s=>s.sentiment==='Neutral').length;
+  const total=rs.length;
+  const ab={'<18':0,'18-24':0,'25-34':0,'35-44':0,'45-54':0,'55+':0};
+  rs.forEach(s=>{const a=parseInt(s.age);if(!a)return;if(a<18)ab['<18']++;else if(a<=24)ab['18-24']++;else if(a<=34)ab['25-34']++;else if(a<=44)ab['35-44']++;else if(a<=54)ab['45-54']++;else ab['55+']++;});
+  const gc={};rs.forEach(s=>{if(s.gender)gc[s.gender]=(gc[s.gender]||0)+1;});
+  const maxA=Math.max(...Object.values(ab),1);
+  let qStats='';
+  form.fields.forEach(field=>{
+    const ans=rs.map(s=>s.ans?.[field.id]).filter(v=>v!=null&&v!=='');
+    if(field.type==='rating'){
+      const vals=ans.map(Number).filter(n=>!isNaN(n));
+      const avg=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):'N/A';
+      const dist=[1,2,3,4,5].map(n=>vals.filter(v=>v===n).length);
+      const mx=Math.max(...dist,1);
+      qStats+=`<div class="cc"><h3>⭐ ${field.label}</h3>
+        <div style="font-size:2.4rem;font-weight:900;color:var(--primary);margin-bottom:12px">${avg}<span style="font-size:1rem;color:var(--gray)"> / 5</span></div>
+        <div style="display:flex;align-items:flex-end;gap:10px;height:110px;border-bottom:2px solid var(--light);padding-bottom:24px">
+          ${dist.map((c,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center">
+            <div style="width:100%;border-radius:6px 6px 0 0;height:${Math.max(c/mx*90,4)}%;background:linear-gradient(to top,var(--primary),var(--accent));position:relative">
+              <span style="position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:.72rem;font-weight:700">${c}</span>
+            </div><span style="font-size:.72rem;margin-top:6px;color:var(--gray)">★${i+1}</span>
+          </div>`).join('')}
+        </div></div>`;
+    }else if(field.type==='radio'||field.type==='scale'){
+      const cnt={};ans.forEach(a=>{if(a)cnt[a]=(cnt[a]||0)+1;});
+      const ent=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+      const mx=Math.max(...Object.values(cnt),1);
+      qStats+=`<div class="cc"><h3>📊 ${field.label}</h3><div class="abars">
+        ${ent.map(([l,c])=>`<div class="arow"><div class="albl" style="width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${l}">${l}</div><div class="abw"><div class="ab" style="width:${c/mx*100}%"></div></div><div class="acnt">${c}</div></div>`).join('')}
+      </div></div>`;
+    }else if(field.type==='checkbox'){
+      const cnt={};ans.forEach(a=>{(Array.isArray(a)?a:[a]).forEach(v=>{if(v)cnt[v]=(cnt[v]||0)+1;});});
+      const ent=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+      const mx=Math.max(...Object.values(cnt),1);
+      qStats+=`<div class="cc"><h3>☑️ ${field.label}</h3><div class="abars">
+        ${ent.map(([l,c])=>`<div class="arow"><div class="albl" style="width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l}</div><div class="abw"><div class="ab" style="width:${c/mx*100}%"></div></div><div class="acnt">${c}</div></div>`).join('')}
+      </div></div>`;
+    }
+  });
+  el.innerHTML=`
+    <div class="algo-box">
+      <h4>🧠 Algorithm Pipeline: Text Preprocessing → TF-IDF Feature Extraction → Naïve Bayes Classification</h4>
+      All text answers preprocessed (lowercase, stopword removal, stemming) → TF-IDF vectors computed → Multinomial Naïve Bayes classifies each submission as Positive/Neutral/Negative. Avg confidence: <strong>${confidence}%</strong>
+    </div>
+    <div class="stats-grid" style="margin-bottom:20px">
+      <div class="stat-card hover-lift"><div class="stat-label">📨 Total</div><div class="stat-value">${total}</div></div>
+      <div class="stat-card hover-lift"><div class="stat-label" style="color:var(--success)">😊 Positive</div><div class="stat-value" style="color:var(--success)">${Math.round(pos/total*100)}%</div><div class="stat-sub">${pos} responses</div></div>
+      <div class="stat-card hover-lift"><div class="stat-label" style="color:var(--danger)">😞 Negative</div><div class="stat-value" style="color:var(--danger)">${Math.round(neg/total*100)}%</div><div class="stat-sub">${neg} responses</div></div>
+      <div class="stat-card hover-lift"><div class="stat-label">😐 Neutral</div><div class="stat-value">${Math.round(neu/total*100)}%</div><div class="stat-sub">${neu} responses</div></div>
+    </div>
+    <div class="ag">
+      <div class="cc">
+        <h3>🎯 Sentiment Distribution (NB Classifier)</h3>
+        <div class="sent-chart">
+          ${mkDonut(pos,neu,neg,total)}
+          <div class="sent-leg">
+            ${[['Positive',pos,'#22C55E'],['Neutral',neu,'#38BDF8'],['Negative',neg,'#EF4444']].map(([l,c,col])=>`
+            <div class="leg-item"><div class="leg-dot" style="background:${col}"></div><div class="leg-txt">${l}</div><div class="leg-pct" style="color:${col}">${total?Math.round(c/total*100):0}%</div></div>`).join('')}
+            <div style="margin-top:12px;padding:10px;background:var(--bg);border-radius:8px;font-size:.8rem">
+              <strong>NB Confidence:</strong> ${confidence}%<br>
+              <strong>Model:</strong> Multinomial Naïve Bayes + TF-IDF
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cc">
+        <h3>🔬 NB Classification Breakdown</h3>
+        <div class="nb-result">
+          ${[['Positive',pos,'#22C55E'],['Neutral',neu,'#38BDF8'],['Negative',neg,'#EF4444']].map(([l,c,col])=>`
+          <div class="nb-row"><div class="nb-lbl">${l}</div><div class="nb-bw"><div class="nb-b" style="width:0%;background:${col}" data-w="${total?c/total*100:0}"></div></div><div class="nb-pct" style="color:${col}">${total?Math.round(c/total*100):0}%</div></div>`).join('')}
+        </div>
+        <div style="margin-top:18px;padding:12px;background:#EFF6FF;border-radius:10px;font-size:.8rem">
+          <strong>P(class|text)</strong> = log P(class) + Σ log P(word|class)<br>
+          <span style="color:var(--gray)">TF-IDF weighted term frequencies as features</span>
+        </div>
+      </div>
+      <div class="cc">
+        <h3>📝 TF-IDF Top Keywords</h3>
+        <div class="wcloud">
+          ${tfidf_top.map((w,i)=>{
+            const cols=['#EFF6FF','#DCFCE7','#FEF3C7','#FEE2E2','#F0F9FF'];
+            const tcols=['var(--primary)','#15803d','#92400e','#991b1b','#0369a1'];
+            const sz=1+(tfidf_top.length-i)/tfidf_top.length*.5;
+            return `<div class="wchip hover-lift" style="background:${cols[i%5]};color:${tcols[i%5]};font-size:${sz}rem">${w.word} <span style="opacity:.6;font-size:.72em">${w.score.toFixed(2)}</span></div>`;
+          }).join('')}
+        </div>
+      </div>
+      <div class="cc">
+        <h3>📅 Age Distribution</h3>
+        <div class="abars">
+          ${Object.entries(ab).map(([l,c])=>`<div class="arow"><div class="albl">${l}</div><div class="abw"><div class="ab" data-w="${c/maxA*100}" style="width:0%"></div></div><div class="acnt">${c}</div></div>`).join('')}
+        </div>
+      </div>
+      <div class="cc">
+        <h3>👥 Gender Breakdown</h3>
+        <div class="grow">
+          ${Object.entries(gc).map(([g,c])=>{
+            const ic={'Male':'♂️','Female':'♀️','Non-binary':'⚧️','Prefer not to say':'🙅'};
+            const bg={'Male':'#EFF6FF','Female':'#FDF2F8','Non-binary':'#F0FDF4','Prefer not to say':'#FEF3C7'};
+            return `<div class="gi" style="background:${bg[g]||'var(--bg)'}"><div class="gi-icon">${ic[g]||'👤'}</div><div class="gi-val">${c}</div><div class="gi-nm">${g}</div></div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+    ${qStats?`<h3 style="font-size:1.1rem;font-weight:700;margin:20px 0 14px">📋 Per-Question Analytics</h3><div class="ag">${qStats}</div>`:''}
+  `;
+  showSec('analytics',null);
+  setTimeout(()=>{
+    document.querySelectorAll('.nb-b[data-w]').forEach(b=>{b.style.width=b.dataset.w+'%';});
+    document.querySelectorAll('.ab[data-w]').forEach(b=>{b.style.width=b.dataset.w+'%';});
+  },120);
+}
+function mkDonut(pos,neu,neg,total){
+  if(!total)return '<div style="width:140px;height:140px;background:var(--bg);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gray)">No data</div>';
+  const r=54,cx=70,cy=70,circ=2*Math.PI*r;
+  const data=[{v:pos,c:'#22C55E'},{v:neu,c:'#38BDF8'},{v:neg,c:'#EF4444'}];
+  let off=0;
+  const segs=data.map(d=>{const dash=d.v/total*circ;const s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${d.c}" stroke-width="16" stroke-dasharray="${dash} ${circ-dash}" stroke-dashoffset="${-off}" style="transition:stroke-dasharray 1s ease"/>`;off+=dash;return s;});
+  return `<div class="donut-wrap"><svg width="140" height="140" viewBox="0 0 140 140">${segs.join('')}</svg><div class="donut-center"><div class="dc-val">${total}</div><div class="dc-lbl">total</div></div></div>`;
+}
+
+// ===== NB ALGORITHM =====
+const SW=new Set(['i','me','my','we','our','you','your','he','she','it','they','their','what','which','who','this','that','these','those','am','is','are','was','were','be','been','being','have','has','had','do','does','did','will','would','could','should','may','might','shall','can','a','an','the','and','but','or','if','in','on','at','to','for','of','with','by','from','about','as','into','through','during','before','after','above','below','between','so','very','just','get','got','go','come','back','then','there','here','out','up','down','now','only']);
+const PW=['good','great','excellent','amazing','wonderful','fantastic','love','happy','best','awesome','perfect','helpful','easy','clean','fast','friendly','enjoy','nice','recommend','satisfied','outstanding','superb','pleasant','impressive','positive','efficient','smooth','brilliant','thank','thanks','better','well','like','glad','pleased','clear','useful'];
+const NW=['bad','poor','terrible','worst','horrible','awful','hate','slow','difficult','hard','broken','issue','problem','fail','failed','error','bug','confusing','ugly','useless','disappointing','frustrating','annoying','waste','boring','negative','unfriendly','crash','complicated','dirty','expensive','rude','wrong','missing','never','cant','wont','worse','dislike','unclear','confuse'];
+
+function preprocess(text){
+  if(!text||typeof text!=='string')return[];
+  return text.toLowerCase().replace(/[^\w\s]/g,'').split(/\s+/).filter(w=>w.length>2&&!SW.has(w)).map(stem);
+}
+function stem(w){return w.replace(/ing$/,'').replace(/tion$/,'').replace(/ness$/,'').replace(/ment$/,'').replace(/ly$/,'').replace(/ies$/,'y').replace(/ied$/,'y').replace(/ers?$/,'');}
+function computeTFIDF(docs){
+  const tfd=docs.map(doc=>{const f={};doc.forEach(w=>{f[w]=(f[w]||0)+1;});return f;});
+  const df={};tfd.forEach(f=>Object.keys(f).forEach(w=>{df[w]=(df[w]||0)+1;}));
+  const n=docs.length;
+  const tfidf=tfd.map(f=>{
+    const tot=Object.values(f).reduce((a,b)=>a+b,0)||1;
+    const v={};
+    Object.entries(f).forEach(([w,c])=>{v[w]=(c/tot)*(Math.log((n+1)/(df[w]+1))+1);});
+    return v;
+  });
+  return{tfidf,df};
+}
+function classifyNB(vec){
+  const sp=PW.map(stem),sn=NW.map(stem);
+  let p=0.1,n=0.1,u=0.1;
+  Object.entries(vec).forEach(([w,sc])=>{
+    if(sp.some(pw=>w.includes(pw)||pw.includes(w)))p+=sc;
+    else if(sn.some(nw=>w.includes(nw)||nw.includes(w)))n+=sc;
+    else u+=sc*.05;
+  });
+  const tot=p+n+u;
+  const pr={Positive:p/tot,Negative:n/tot,Neutral:u/tot};
+  return Object.entries(pr).sort((a,b)=>b[1]-a[1])[0];
+}
+function runNB(rs){
+  const texts=rs.map(s=>{const t=[];if(s.ans)Object.values(s.ans).forEach(v=>{if(typeof v==='string')t.push(v);else if(Array.isArray(v))t.push(v.join(' '));});return t.join(' ');});
+  const proc=texts.map(preprocess);
+  const{tfidf}=computeTFIDF(proc);
+  rs.forEach((s,i)=>{const[lbl]=classifyNB(tfidf[i]||{});s.sentiment=lbl;});
+  save();
+  const g={};tfidf.forEach(v=>Object.entries(v).forEach(([w,sc])=>{g[w]=(g[w]||0)+sc;}));
+  const tfidf_top=Object.entries(g).filter(([w])=>w.length>2).sort((a,b)=>b[1]-a[1]).slice(0,16).map(([word,score])=>({word,score}));
+  const confs=rs.map((_,i)=>{const[,p]=classifyNB(tfidf[i]||{});return typeof p==='number'?p:0;});
+  const confidence=confs.length?Math.round(confs.reduce((a,b)=>a+b,0)/confs.length*100):0;
+  return{confidence,tfidf_top};
+}
+
+// ===== USER =====
+function renderAvail(){
+  const pub=forms.filter(f=>f.pub);
+  const el=document.getElementById('af-list');
+  if(!pub.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">📭</div><p>No published forms yet.</p></div>';return;}
+  el.innerHTML=pub.map(form=>{
+    const rs=subs.filter(s=>s.fid===form.id);
+    return `<div class="af" onclick="openForm(${form.id})">
+      <div><h3>${form.title}</h3><p>${form.desc||'Click to fill out'} · ${form.fields.length} question${form.fields.length!==1?'s':''}</p></div>
+      <div style="display:flex;align-items:center;gap:10px"><span style="font-size:.82rem;color:var(--gray)">${rs.length} resp</span><span style="color:var(--primary);font-size:1.2rem">→</span></div>
+    </div>`;
+  }).join('');
+}
+function openForm(fid){
+  const form=forms.find(f=>f.id===fid);
+  cfid=fid;
+  document.getElementById('uf-title').textContent=form.title;
+  document.getElementById('uf-desc').textContent=form.desc||'Please answer all questions below.';
+  ['uf-name','uf-age','uf-email'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('uf-gender').value='';
+  document.getElementById('uf-custom').innerHTML=form.fields.map(mkUserField).join('');
+  showPage('user-page');
+}
+function mkUserField(field){
+  const req=field.required?'<span style="color:var(--danger)">*</span>':'';
+  let inp='';
+  if(field.type==='text'||field.type==='number')inp=`<input type="${field.type}" id="ff-${field.id}" placeholder="Your answer...">`;
+  else if(field.type==='textarea')inp=`<textarea id="ff-${field.id}" placeholder="Your answer..."></textarea>`;
+  else if(field.type==='rating')inp=`<div class="stars" id="ff-${field.id}" data-val="0">${[1,2,3,4,5].map(n=>`<span class="star" onclick="setRating(${field.id},${n})" data-n="${n}">★</span>`).join('')}</div>`;
+  else if(field.type==='radio')inp=`<div class="rg" id="ff-${field.id}" data-val="">${field.options.map(o=>`<div class="ropt" onclick="setRadio(${field.id},this,${JSON.stringify(o)})">${o}</div>`).join('')}</div>`;
+  else if(field.type==='checkbox')inp=`<div class="cg" id="ff-${field.id}">${field.options.map(o=>`<div class="copt" onclick="this.classList.toggle('sel')"><div class="cbox">✓</div><span data-val="${o}">${o}</span></div>`).join('')}</div>`;
+  else if(field.type==='scale')inp=`<div><input type="range" class="slider" id="ff-${field.id}" min="1" max="10" value="5" oninput="document.getElementById('sv-${field.id}').textContent=this.value"><div style="display:flex;justify-content:space-between;margin-top:4px;font-size:.8rem;color:var(--gray)"><span>1</span><span id="sv-${field.id}" style="font-weight:700;color:var(--primary)">5</span><span>10</span></div></div>`;
+  return `<div class="uf" style="animation:slideUp .4s ease both"><label>${field.label} ${req}</label>${inp}</div>`;
+}
+function setRating(fid,n){
+  const c=document.getElementById('ff-'+fid);
+  c.setAttribute('data-val',n);
+  c.querySelectorAll('.star').forEach(s=>s.classList.toggle('active',parseInt(s.dataset.n)<=n));
+}
+function setRadio(fid,el,val){
+  document.getElementById('ff-'+fid).setAttribute('data-val',val);
+  document.getElementById('ff-'+fid).querySelectorAll('.ropt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function submitFeedback(){
+  const name=document.getElementById('uf-name').value.trim();
+  const age=document.getElementById('uf-age').value.trim();
+  const gender=document.getElementById('uf-gender').value;
+  if(!name||!age||!gender){toast('Name, Age & Gender required','error');return;}
+  const form=forms.find(f=>f.id===cfid);
+  const ans={};
+  for(const field of form.fields){
+    const el=document.getElementById('ff-'+field.id);if(!el)continue;
+    let val;
+    if(field.type==='rating')val=el.getAttribute('data-val')||'0';
+    else if(field.type==='radio')val=el.getAttribute('data-val')||'';
+    else if(field.type==='checkbox')val=[...el.querySelectorAll('.copt.sel')].map(o=>o.querySelector('[data-val]')?.dataset.val).filter(Boolean);
+    else val=el.value||'';
+    if(field.required&&(!val||(Array.isArray(val)&&!val.length))){toast(`"${field.label}" is required`,'error');return;}
+    ans[field.id]=val;
+  }
+  const allText=Object.values(ans).map(v=>Array.isArray(v)?v.join(' '):String(v)).join(' ');
+  const proc=preprocess(allText);
+  const{tfidf}=computeTFIDF([proc]);
+  const[lbl]=classifyNB(tfidf[0]||{});
+  subs.push({id:Date.now(),fid:cfid,name,age,gender,email:document.getElementById('uf-email').value,ans,sentiment:lbl,at:new Date().toISOString()});
+  save();showPage('thankyou');toast('Feedback submitted! 🎉','success');
+}
+function backToForms(){renderAvail();showPage('select-form');}
+
+// ===== INIT =====
+window.addEventListener('load',()=>{
+  if(!users.find(u=>u.role==='admin')){
+    users.push({id:1,name:'Admin Demo',email:'admin@demo.com',password:'admin123',role:'admin'});
+    users.push({id:2,name:'User Demo',email:'user@demo.com',password:'user123',role:'user'});
+    save();
+  }
+});
+</script>
+</body>
+</html>
